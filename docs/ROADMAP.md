@@ -7,6 +7,7 @@
   - [x] Parakeet TDT v2 and v3 (#3) — v2 leads on M3 Pro: ~110 ms p50, 7.1% WER
   - [x] Whisper large-v3-turbo (#7) — ~600 ms p50, 8.8% WER; too slow for the v0 default, kept as the multilingual candidate
   - [x] M4 Max bench (#5) — 2.6–3× faster than the M3 Pro at every combination, same WER; parakeet-v2 stays the default
+  - [x] Nemotron 3.5 streaming (#106) — ~37 ms p50 without cleanup, 1.6% WER; with LLM cleanup rolling Parakeet still leads, so it is a catalogue option
 - [x] v0.2 Cleanup bake-off: rule-based fast path, then local LLMs, measured on filler/correction items
   - [x] Rule-based cleanup and LLM router (#9) — ~0 ms, clean-text WER 15.8% → 12.0%; routes only the 4 correction/ambiguous items
   - [x] Local LLM cleanup (#10) — qwen3-1.7b default (~150 ms per rewrite, 5.7% clean WER); qwen3-4b for quality (~300 ms, 5.1%)

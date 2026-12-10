@@ -17,6 +17,7 @@ FAMILY_KIND: dict[str, Kind] = {
     "parakeet": "asr",
     "whisper": "asr",
     "qwen3-asr": "asr",
+    "nemotron": "asr",
     "mlx-lm": "cleanup",
     "ollama": "cleanup",
 }
@@ -230,6 +231,17 @@ CATALOG: tuple[Model, ...] = (
         "Larger Qwen3-ASR; slower.",
     ),
     Model(
+        "nemotron-3.5",
+        "asr",
+        "nemotron",
+        "mlx-community/nemotron-3.5-asr-streaming-0.6b-8bit",
+        "Nemotron 3.5 ASR streaming",
+        "catalog",
+        _gb(0.76),
+        "Transcribes while you speak, in 35 languages; fastest without LLM cleanup.",
+        Bench(37, 0.016),
+    ),
+    Model(
         "qwen3-0.6b",
         "cleanup",
         "mlx-lm",
@@ -342,6 +354,8 @@ def family_from_config(config: dict) -> str | None:
     """Tells the runtime a model folder needs from its config.json."""
     if config.get("model_type") == "qwen3_asr":
         return "qwen3-asr"
+    if config.get("model_type") == "nemotron_asr":
+        return "nemotron"
     if "n_mels" in config and "n_audio_ctx" in config:
         return "whisper"
     if "joint" in config and "encoder" in config and "decoder" in config:
