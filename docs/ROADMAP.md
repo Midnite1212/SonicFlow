@@ -41,6 +41,7 @@
 - [x] Per-app styles: standard, casual, lowercase (#46)
 - [x] Command mode: select text, hold the hotkey with Shift, speak an edit (#48)
 - [x] History with re-paste (#42, #64)
+- [x] Transcribe a recording from the command line (#103)
 - Cloud-hosted engine on a GPU host (ADR 0004)
 
 ## v2 — Ideas

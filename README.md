@@ -68,6 +68,16 @@ uv run sonicflow-mic --no-paste
 
 The terminal app needs Microphone, Accessibility and Input Monitoring permission (System Settings → Privacy & Security). Tapping Option or using it as a modifier (Option+arrow) cancels instead of dictating. The previous clipboard text is restored after pasting.
 
+## Transcribe a recording
+
+```sh
+cd engine
+uv run sonicflow-transcribe meeting.m4a            # prints the transcript
+uv run sonicflow-transcribe --asr whisper-turbo talk.mov
+```
+
+Reads anything Core Audio can (WAV, AIFF, CAF, FLAC, MP3, M4A, and the soundtrack of an MP4 or MOV) with the saved speech model, whether or not the engine is running.
+
 ## Model credits
 
 - [Parakeet TDT 0.6B](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2) by NVIDIA, CC-BY-4.0, run via [parakeet-mlx](https://github.com/senstella/parakeet-mlx)
