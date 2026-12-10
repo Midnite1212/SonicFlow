@@ -16,6 +16,7 @@ Think = bool | Literal["low", "medium", "high"]
 FAMILY_KIND: dict[str, Kind] = {
     "parakeet": "asr",
     "whisper": "asr",
+    "qwen3-asr": "asr",
     "mlx-lm": "cleanup",
     "ollama": "cleanup",
 }
@@ -208,6 +209,27 @@ CATALOG: tuple[Model, ...] = (
         "Larger English Parakeet.",
     ),
     Model(
+        "qwen3-asr-0.6b",
+        "asr",
+        "qwen3-asr",
+        "mlx-community/Qwen3-ASR-0.6B-8bit",
+        "Qwen3-ASR 0.6B",
+        "catalog",
+        _gb(1.01),
+        "Mandarin, Cantonese, Japanese and 27 more; detects the language and reads the dictionary.",
+        Bench(165, 0.013),
+    ),
+    Model(
+        "qwen3-asr-1.7b",
+        "asr",
+        "qwen3-asr",
+        "mlx-community/Qwen3-ASR-1.7B-8bit",
+        "Qwen3-ASR 1.7B",
+        "catalog",
+        _gb(2.47),
+        "Larger Qwen3-ASR; slower.",
+    ),
+    Model(
         "qwen3-0.6b",
         "cleanup",
         "mlx-lm",
@@ -318,6 +340,8 @@ def custom_id(family: str, source: str) -> str:
 
 def family_from_config(config: dict) -> str | None:
     """Tells the runtime a model folder needs from its config.json."""
+    if config.get("model_type") == "qwen3_asr":
+        return "qwen3-asr"
     if "n_mels" in config and "n_audio_ctx" in config:
         return "whisper"
     if "joint" in config and "encoder" in config and "decoder" in config:

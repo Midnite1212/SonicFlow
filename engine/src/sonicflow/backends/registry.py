@@ -25,6 +25,12 @@ def _whisper(model: Model) -> ASRBackend:
     return WhisperASR(model.id, model.source)
 
 
+def _qwen3_asr(model: Model) -> ASRBackend:
+    from sonicflow.backends.qwen3_asr import Qwen3ASR
+
+    return Qwen3ASR(model.id, model.source)
+
+
 def _mlx_lm(model: Model) -> CleanupBackend:
     from sonicflow.backends.llm import LLMCleanup
 
@@ -40,6 +46,7 @@ def _ollama(model: Model) -> CleanupBackend:
 FAMILIES: dict[str, Callable[[Model], ASRBackend | CleanupBackend]] = {
     "parakeet": _parakeet,
     "whisper": _whisper,
+    "qwen3-asr": _qwen3_asr,
     "mlx-lm": _mlx_lm,
     "ollama": _ollama,
 }
