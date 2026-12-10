@@ -34,6 +34,7 @@ def test_family_from_config():
     assert family_from_config({"n_mels": 128, "n_audio_ctx": 1500}) == "whisper"
     assert family_from_config({"joint": {}, "encoder": {}, "decoder": {}}) == "parakeet"
     assert family_from_config({"model_type": "qwen3"}) == "mlx-lm"
+    assert family_from_config({"model_type": "qwen3_asr"}) == "qwen3-asr"
     assert family_from_config({"foo": 1}) is None
 
 

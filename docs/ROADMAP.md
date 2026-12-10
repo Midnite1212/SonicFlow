@@ -37,6 +37,7 @@
 ## v1 — Wispr Flow parity and beyond
 
 - Mandarin, Cantonese, Japanese (multilingual backend, per-language routing)
+  - [x] Qwen3-ASR backend: 30 languages, detected per utterance, ~165 ms p50 on the M3 Pro (#105)
 - [x] Personal dictionary and snippets / voice shortcuts (#44)
 - [x] Speech models that take a prompt read the dictionary while transcribing (#104)
 - [x] Per-app styles: standard, casual, lowercase (#46)
