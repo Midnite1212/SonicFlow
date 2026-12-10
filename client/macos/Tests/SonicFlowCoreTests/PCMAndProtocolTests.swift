@@ -17,13 +17,25 @@ import Testing
 
 @Test func decodesFinal() {
     let json = #"{"type":"final","raw":"um hi","text":"Hi.","timings":{"asr_finalize_ms":110.5,"cleanup_ms":0.1,"total_ms":110.6}}"#
-    guard case let .final(raw, text, timings) = ServerMessage.decode(json) else {
+    guard case let .final(raw, text, timings, models) = ServerMessage.decode(json) else {
         Issue.record("expected final")
         return
     }
     #expect(raw == "um hi")
     #expect(text == "Hi.")
     #expect(timings.totalMs == 110.6)
+    #expect(models == nil)
+}
+
+@Test func decodesTheModelsBehindAFinal() {
+    let timings = #""timings":{"asr_finalize_ms":1,"cleanup_ms":1,"total_ms":2}"#
+    func label(cleanup: String) -> String? {
+        let json = #"{"type":"final","raw":"hi","text":"Hi.","models":{"asr":"parakeet-v2","cleanup":"\#(cleanup)"},\#(timings)}"#
+        guard case let .final(_, _, _, models) = ServerMessage.decode(json) else { return nil }
+        return models?.label
+    }
+    #expect(label(cleanup: "qwen3-4b") == "parakeet-v2 · qwen3-4b")
+    #expect(label(cleanup: "none") == "parakeet-v2")
 }
 
 @Test func decodesErrorAndRejectsUnknown() {

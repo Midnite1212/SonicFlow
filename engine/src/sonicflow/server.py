@@ -355,6 +355,7 @@ def create_app(asr: ASRBackend, cleanup: CleanupBackend, lan_port: int = 8766) -
                                 "type": "final",
                                 "raw": raw,
                                 "text": text,
+                                "models": {"asr": engine.asr.name, "cleanup": cleanup.name},
                                 "timings": {
                                     "asr_finalize_ms": elapsed_ms(stopped_at, asr_done_at),
                                     "cleanup_ms": elapsed_ms(asr_done_at, done_at),
