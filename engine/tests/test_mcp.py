@@ -72,15 +72,17 @@ def test_serve_speaks_json_rpc_over_lines():
         {"jsonrpc": "2.0", "method": "notifications/initialized"},
         {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
         {"jsonrpc": "2.0", "id": 3, "method": "resources/list"},
+        {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": [1]},
     ]
     out = io.StringIO()
     serve(io.StringIO("\n".join(json.dumps(r) for r in requests) + "\nnot json\n"), out)
     replies = [json.loads(line) for line in out.getvalue().splitlines()]
-    assert [reply["id"] for reply in replies] == [1, 2, 3, None]
+    assert [reply["id"] for reply in replies] == [1, 2, 3, 4, None]
     assert replies[0]["result"]["protocolVersion"] == "x"
     assert {tool["name"] for tool in replies[1]["result"]["tools"]} == {
         "search_history",
         "recent_dictations",
     }
     assert replies[2]["error"]["code"] == -32601
-    assert replies[3]["error"]["code"] == -32700
+    assert replies[3]["error"]["code"] == -32603
+    assert replies[4]["error"]["code"] == -32700

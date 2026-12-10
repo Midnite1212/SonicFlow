@@ -123,7 +123,12 @@ def serve(lines: TextIO, out: TextIO) -> None:
             error = {"code": -32700, "message": "parse error"}
             response: dict | None = {"jsonrpc": "2.0", "id": None, "error": error}
         else:
-            response = handle(request) if isinstance(request, dict) else None
+            try:
+                response = handle(request) if isinstance(request, dict) else None
+            # One malformed request or history entry must not end the session.
+            except Exception:
+                error = {"code": -32603, "message": "internal error"}
+                response = {"jsonrpc": "2.0", "id": request.get("id"), "error": error}
         if response is not None:
             out.write(json.dumps(response, ensure_ascii=False) + "\n")
             out.flush()
