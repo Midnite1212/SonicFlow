@@ -360,7 +360,7 @@ final class DictationController {
         Task { [weak self, engine] in
             let selected = await selection.value.flatMap { $0.isEmpty ? nil : $0 }
             if selected == nil { Log.event("command mode: nothing selected, dictating instead") }
-            engine.finish(selection: selected) { [weak self] message in
+            engine.finish(selection: selected, style: style) { [weak self] message in
                 Task { @MainActor in self?.deliver(message, command: selected != nil) }
             }
         }
