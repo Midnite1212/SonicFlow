@@ -18,6 +18,7 @@ final class AudioCapture {
     static let silenceThreshold: Float = 1e-4
     /// Long enough for a device to start delivering, short enough to keep most of the dictation.
     static let silentStartTimeout: TimeInterval = 0.5
+    static let deviceSettleTime: TimeInterval = 0.5
 
     var onChunk: ((Data) -> Void)?
     var onLevel: ((Float) -> Void)?
@@ -38,9 +39,12 @@ final class AudioCapture {
     private var pending: [Float] = []
     private var preroll: [Float] = []
     private var sessionPeak: Float = 0
+    private var deviceChange: DispatchWorkItem?
+    private var rebuildAfterDictation = false
 
     init() {
         observeConfigurationChanges()
+        observeDeviceChanges()
         NSWorkspace.shared.notificationCenter.addObserver(
             forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
         ) { [weak self] _ in self?.rebuild() }
@@ -79,6 +83,39 @@ final class AudioCapture {
             observeConfigurationChanges()
         }
         if shouldRun { try? run() } else { try? arm() }
+    }
+
+    /// A microphone that drops off the bus and comes back leaves the engine bound to the device
+    /// that went away, and its next start delivers only silence; a fresh engine is built as soon as
+    /// the devices settle, so the next dictation is not the one that finds out.
+    private func observeDeviceChanges() {
+        for selector in [kAudioHardwarePropertyDefaultInputDevice, kAudioHardwarePropertyDevices] {
+            var address = AudioObjectPropertyAddress(
+                mSelector: selector,
+                mScope: kAudioObjectPropertyScopeGlobal,
+                mElement: kAudioObjectPropertyElementMain
+            )
+            AudioObjectAddPropertyListenerBlock(
+                AudioObjectID(kAudioObjectSystemObject), &address, .main
+            ) { [weak self] _, _ in self?.devicesChanged() }
+        }
+    }
+
+    /// A reconnect posts several changes within a moment; one rebuild follows the last of them.
+    private func devicesChanged() {
+        deviceChange?.cancel()
+        let settled = DispatchWorkItem { [weak self] in
+            guard let self else { return }
+            // A dictation that is working is never interrupted for a device it may not use.
+            guard !self.isDictating else {
+                self.rebuildAfterDictation = true
+                return
+            }
+            Log.event("audio devices changed; rebuilding audio")
+            self.rebuild()
+        }
+        deviceChange = settled
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.deviceSettleTime, execute: settled)
     }
 
     private func observeConfigurationChanges() {
@@ -127,6 +164,10 @@ final class AudioCapture {
         }
         isDictating = false
         if !keepWarm { idle() }
+        if rebuildAfterDictation {
+            rebuildAfterDictation = false
+            devicesChanged()
+        }
         return peak
     }
 
