@@ -36,8 +36,9 @@ class CountingASR(FakeASR):
         super().__init__()
         self.calls: list[int] = []
 
-    def transcribe(self, audio: np.ndarray) -> str:
+    def transcribe(self, audio: np.ndarray, terms: tuple[str, ...] = ()) -> str:
         self.calls.append(len(audio))
+        self.terms = terms
         return f"Ship it Friday, no wait, Thursday. Heard {len(audio)}."
 
 
@@ -233,7 +234,7 @@ def test_cancelled_early_cleanup_still_reuses_the_transcript():
 
 def test_a_filler_tail_is_not_shown():
     class FillerTail(CountingASR):
-        def transcribe(self, audio: np.ndarray) -> str:
+        def transcribe(self, audio: np.ndarray, terms: tuple[str, ...] = ()) -> str:
             if not self.calls or len(audio) >= SAMPLE_RATE:
                 return super().transcribe(audio)
             self.calls.append(len(audio))
@@ -252,3 +253,14 @@ def test_a_filler_tail_is_not_shown():
         speech_.add(chunk)
     assert len(asr.calls) == 4
     assert all("Mm-hmm" not in text for text in seen)
+
+
+def test_the_dictionary_reaches_the_speech_model():
+    asr = CountingASR()
+    context = CleanupContext(dictionary=("SonicFlow",))
+    speech_ = Rolling(asr, PassthroughCleanup(), context, lambda text: text, run_now)
+    for chunk in speech(1):
+        speech_.add(chunk)
+    speech_.release()
+    speech_.transcript()
+    assert asr.terms == ("SonicFlow",)

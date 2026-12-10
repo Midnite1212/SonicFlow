@@ -105,6 +105,7 @@ struct HistoryRow: View {
                     if let app = entry.appName { Text(app) }
                     Text("^[\(entry.wordCount) word](inflect: true)")
                     if entry.isEdit { Text("Edit").fontWeight(.semibold).foregroundStyle(Theme.secondary) }
+                    if let model = entry.model { Text(model) }
                     SpeedStripe(ms: entry.latencyMs, height: 4).frame(width: 160)
                     Text(Format.ms(entry.latencyMs))
                         .monospacedDigit()

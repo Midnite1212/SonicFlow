@@ -68,6 +68,16 @@ uv run sonicflow-mic --no-paste
 
 The terminal app needs Microphone, Accessibility and Input Monitoring permission (System Settings → Privacy & Security). Tapping Option or using it as a modifier (Option+arrow) cancels instead of dictating. The previous clipboard text is restored after pasting.
 
+## Transcribe a recording
+
+```sh
+cd engine
+uv run sonicflow-transcribe meeting.m4a            # prints the transcript
+uv run sonicflow-transcribe --asr whisper-turbo talk.mov
+```
+
+Reads anything Core Audio can (WAV, AIFF, CAF, FLAC, MP3, M4A, and the soundtrack of an MP4 or MOV) with the saved speech model, whether or not the engine is running.
+
 ## Search your dictations from an assistant
 
 `sonicflow-mcp` is a read-only [MCP](https://modelcontextprotocol.io) server over the history the app saves, with two tools: `search_history` and `recent_dictations`. It serves nothing unless **Save history** is on, and the client you add it to receives the dictated text (ADR 0010).

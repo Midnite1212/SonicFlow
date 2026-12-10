@@ -37,6 +37,7 @@ def test_dictate_returns_final_with_timings(fake_asr):
     assert final["type"] == "final"
     assert final["raw"] == final["text"] == "heard 3200 samples"
     assert set(final["timings"]) == {"asr_finalize_ms", "cleanup_ms", "total_ms"}
+    assert final["models"] == {"asr": "fake", "cleanup": "none"}
     assert fake_asr.warm_count == 1
 
 
@@ -45,7 +46,7 @@ class ScriptedASR(FakeASR):
         super().__init__()
         self.transcript = transcript
 
-    def transcribe(self, audio: np.ndarray) -> str:
+    def transcribe(self, audio: np.ndarray, terms: tuple[str, ...] = ()) -> str:
         return self.transcript
 
 
@@ -201,3 +202,16 @@ def test_noise_transcripts_deliver_nothing():
         assert final["text"] == ""
         assert final["raw"] == ""
     assert cleanup.seen == []
+
+
+def test_the_dictionary_reaches_the_speech_model(fake_asr):
+    with (
+        TestClient(create_app(fake_asr, PassthroughCleanup())) as client,
+        client.websocket_connect("/v1/dictate") as ws,
+    ):
+        ws.send_json({"type": "start", "dictionary": ["SonicFlow", {"term": "Priya"}]})
+        ws.send_bytes(pcm16(1600))
+        ws.send_json({"type": "stop"})
+        ws.receive_json()
+
+    assert fake_asr.terms == ("SonicFlow", "Priya")
