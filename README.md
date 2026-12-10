@@ -68,6 +68,20 @@ uv run sonicflow-mic --no-paste
 
 The terminal app needs Microphone, Accessibility and Input Monitoring permission (System Settings → Privacy & Security). Tapping Option or using it as a modifier (Option+arrow) cancels instead of dictating. The previous clipboard text is restored after pasting.
 
+## Search your dictations from an assistant
+
+`sonicflow-mcp` is a read-only [MCP](https://modelcontextprotocol.io) server over the history the app saves, with two tools: `search_history` and `recent_dictations`. It serves nothing unless **Save history** is on, and the client you add it to receives the dictated text (ADR 0010).
+
+```json
+{
+  "mcpServers": {
+    "sonicflow": { "command": "/Users/you/Library/Application Support/SonicFlow/venv/bin/sonicflow-mcp" }
+  }
+}
+```
+
+From a checkout, use `uv run --project engine sonicflow-mcp` instead.
+
 ## Model credits
 
 - [Parakeet TDT 0.6B](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2) by NVIDIA, CC-BY-4.0, run via [parakeet-mlx](https://github.com/senstella/parakeet-mlx)
