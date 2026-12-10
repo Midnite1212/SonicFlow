@@ -47,11 +47,7 @@ def inspect_hub_repo(repo: str) -> tuple[str, int]:
     config = json.loads(Path(hf_hub_download(repo, "config.json")).read_text())
     family = family_from_config(config)
     tags = set(info.tags or [])
-    is_mlx = (
-        info.library_name == "mlx"
-        or "mlx" in tags
-        or family in ("whisper", "parakeet", "qwen3-asr")
-    )
+    is_mlx = info.library_name == "mlx" or "mlx" in tags or family in ("whisper", "parakeet")
     if config.get("model_type") == "whisper" and family != "whisper":
         raise ValueError(
             "this is a PyTorch Whisper model; use an MLX build (mlx-community/whisper-*-mlx)"

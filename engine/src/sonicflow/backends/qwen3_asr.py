@@ -6,6 +6,10 @@ from mlx_audio.stt import load
 from sonicflow.backends.base import ASRBackend
 from sonicflow.models import local_path
 
+# shortcut: each hotword adds ~1.4 ms on an M3 Pro, so only the first few are sent; rank them
+# when dictionaries outgrow this.
+MAX_HOTWORDS = 20
+
 
 class Qwen3ASR(ASRBackend):
     rolling = True
@@ -29,4 +33,5 @@ class Qwen3ASR(ASRBackend):
     def transcribe(self, audio: np.ndarray, terms: tuple[str, ...] = ()) -> str:
         assert self._model is not None, "load() must run before transcribe()"
         # No language given: the model detects it, which is what a multilingual speaker needs.
-        return self._model.generate(audio, hotwords=list(terms) or None).text.strip()
+        hotwords = list(terms[:MAX_HOTWORDS]) or None
+        return self._model.generate(audio, hotwords=hotwords).text.strip()
