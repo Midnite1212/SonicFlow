@@ -86,6 +86,20 @@ struct HistoryRow: View {
     let controller: DictationController
     let model: HistoryViewModel
 
+    private func details(model: String?) -> some View {
+        HStack(spacing: 12) {
+            Text(entry.date, style: .time).monospacedDigit()
+            if let app = entry.appName { Text(app) }
+            Text("^[\(entry.wordCount) word](inflect: true)")
+            if entry.isEdit { Text("Edit").fontWeight(.semibold).foregroundStyle(Theme.secondary) }
+            if let model { Text(model) }
+            SpeedStripe(ms: entry.latencyMs, height: 4).frame(width: 160)
+            Text(Format.ms(entry.latencyMs))
+                .monospacedDigit()
+                .foregroundStyle(Theme.Speed(ms: entry.latencyMs).text)
+        }
+    }
+
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 6) {
@@ -100,16 +114,10 @@ struct HistoryRow: View {
                     .font(.callout)
                     .foregroundStyle(Theme.secondary)
                 }
-                HStack(spacing: 12) {
-                    Text(entry.date, style: .time).monospacedDigit()
-                    if let app = entry.appName { Text(app) }
-                    Text("^[\(entry.wordCount) word](inflect: true)")
-                    if entry.isEdit { Text("Edit").fontWeight(.semibold).foregroundStyle(Theme.secondary) }
-                    if let model = entry.model { Text(model) }
-                    SpeedStripe(ms: entry.latencyMs, height: 4).frame(width: 160)
-                    Text(Format.ms(entry.latencyMs))
-                        .monospacedDigit()
-                        .foregroundStyle(Theme.Speed(ms: entry.latencyMs).text)
+                // The models are shown only where they fit beside the rest on one line.
+                ViewThatFits(in: .horizontal) {
+                    details(model: entry.model)
+                    details(model: nil)
                 }
                 .font(.callout)
                 .foregroundStyle(Theme.tertiary)
