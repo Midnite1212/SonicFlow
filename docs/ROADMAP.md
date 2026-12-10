@@ -54,6 +54,7 @@
 - [x] Learning pane to review fixes the auto-dictionary held back (#88)
 - [x] Dictionary catches new mishearings that sound and look like a known word (#90)
 - [x] Live transcript above the pill, then what cleanup removed (#91)
+- [x] Read-only MCP server over saved history (#107, ADR 0010)
 - Voice → Claude Code prompt mode
 - iPhone keyboard client against the home engine
 
