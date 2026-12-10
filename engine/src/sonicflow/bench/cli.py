@@ -109,14 +109,15 @@ def run_item(
     pause_s: float = 0.0,
     use_rolling: bool = False,
     partials: bool = False,
+    dictionary: tuple[str, ...] = (),
 ) -> ItemResult:
     """Runs one utterance the way the server does: every model call on the one `inference`
     thread, and with `use_rolling` the pause work queued there while audio keeps arriving."""
     audio = read_audio(item.audio_path)
     # The user still holding the hotkey after the last word.
     audio = np.concatenate([audio, np.zeros(round(pause_s * SAMPLE_RATE), dtype=np.float32)])
-    context = CleanupContext()
-    stream = inference.submit(asr.stream).result()
+    context = CleanupContext(dictionary=dictionary)
+    stream = inference.submit(asr.stream, dictionary).result()
     speech = (
         rolling.Rolling(
             asr,
@@ -228,6 +229,9 @@ def main() -> None:
     parser.add_argument(
         "--partials", action="store_true", help="show the transcript while speaking, like the app"
     )
+    parser.add_argument(
+        "--dictionary", default="", help="comma-separated terms sent with every utterance"
+    )
     parser.add_argument("--baseline", type=Path)
     parser.add_argument("--max-regression", type=float, default=0.10)
     args = parser.parse_args()
@@ -245,6 +249,7 @@ def main() -> None:
         load_ms = round((time.perf_counter() - load_start) * 1000, 1)
 
         chunk_samples = SAMPLE_RATE * args.chunk_ms // 1000
+        dictionary = tuple(term.strip() for term in args.dictionary.split(",") if term.strip())
         run_item(items[0], asr, cleanup, chunk_samples, False, inference)
         # Rolling work happens during speech, so it only means something when audio arrives in time.
         uses_rolling = args.realtime and asr.rolling and rolling.enabled()
@@ -259,6 +264,7 @@ def main() -> None:
                 args.pause_ms / 1000,
                 uses_rolling,
                 args.partials,
+                dictionary,
             )
             for item in items
         ]
@@ -281,6 +287,7 @@ def main() -> None:
                 "machine": machine_name(),
                 "realtime": args.realtime,
                 "partials": args.partials,
+                "dictionary_terms": len(dictionary),
                 "rolling": uses_rolling,
                 "pause_ms": args.pause_ms,
                 "chunk_ms": args.chunk_ms,

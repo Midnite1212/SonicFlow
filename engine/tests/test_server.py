@@ -45,7 +45,7 @@ class ScriptedASR(FakeASR):
         super().__init__()
         self.transcript = transcript
 
-    def transcribe(self, audio: np.ndarray) -> str:
+    def transcribe(self, audio: np.ndarray, terms: tuple[str, ...] = ()) -> str:
         return self.transcript
 
 
@@ -201,3 +201,16 @@ def test_noise_transcripts_deliver_nothing():
         assert final["text"] == ""
         assert final["raw"] == ""
     assert cleanup.seen == []
+
+
+def test_the_dictionary_reaches_the_speech_model(fake_asr):
+    with (
+        TestClient(create_app(fake_asr, PassthroughCleanup())) as client,
+        client.websocket_connect("/v1/dictate") as ws,
+    ):
+        ws.send_json({"type": "start", "dictionary": ["SonicFlow", {"term": "Priya"}]})
+        ws.send_bytes(pcm16(1600))
+        ws.send_json({"type": "stop"})
+        ws.receive_json()
+
+    assert fake_asr.terms == ("SonicFlow", "Priya")

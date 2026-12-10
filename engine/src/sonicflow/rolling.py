@@ -129,7 +129,9 @@ class Rolling:
     def transcript(self) -> str:
         if self._snapshot is not None and self._silent_since(self._snapshot[0]):
             return self._snapshot[1]
-        return self._asr.transcribe(np.concatenate(self._chunks)) if self._chunks else ""
+        if not self._chunks:
+            return ""
+        return self._asr.transcribe(np.concatenate(self._chunks), self._context.dictionary)
 
     def _silent_since(self, end: int) -> bool:
         if end == 0:
@@ -141,7 +143,7 @@ class Rolling:
     def _run_pass(self, end: int, audio: np.ndarray) -> None:
         if self.cancelled.is_set():
             return
-        raw = self._asr.transcribe(audio)
+        raw = self._asr.transcribe(audio, self._context.dictionary)
         self._snapshot = (end, raw)
         if raw and self._on_transcript is not None and not self._released:
             self._on_transcript(self, raw)
@@ -159,7 +161,8 @@ class Rolling:
                 return
             before = self._snapshot[1]
         # A tail that starts in a pause can decode as "Mm-hmm" before its words arrive.
-        after = "" if is_filler(heard := self._asr.transcribe(tail)) else heard
+        heard = self._asr.transcribe(tail, self._context.dictionary)
+        after = "" if is_filler(heard) else heard
         text = " ".join(part for part in (before, after) if part)
         if text and not self._released:
             self._on_transcript(self, text)

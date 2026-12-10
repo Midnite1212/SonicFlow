@@ -10,8 +10,9 @@ from sonicflow import SAMPLE_RATE
 class ASRStream:
     """Buffers audio and transcribes once on finalize; streaming backends override this."""
 
-    def __init__(self, backend: "ASRBackend") -> None:
+    def __init__(self, backend: "ASRBackend", terms: tuple[str, ...] = ()) -> None:
         self._backend = backend
+        self._terms = terms
         self._chunks: list[np.ndarray] = []
 
     def feed(self, chunk: np.ndarray) -> str | None:
@@ -22,7 +23,7 @@ class ASRStream:
     def finalize(self) -> str:
         if not self._chunks:
             return ""
-        return self._backend.transcribe(np.concatenate(self._chunks))
+        return self._backend.transcribe(np.concatenate(self._chunks), self._terms)
 
 
 class ASRBackend(ABC):
@@ -35,7 +36,8 @@ class ASRBackend(ABC):
         pass
 
     @abstractmethod
-    def transcribe(self, audio: np.ndarray) -> str: ...
+    def transcribe(self, audio: np.ndarray, terms: tuple[str, ...] = ()) -> str:
+        """`terms` are the user's dictionary words, for models that take a text prompt."""
 
     def warm(self) -> None:
         self.transcribe(np.zeros(self.sample_rate // 2, dtype=np.float32))
@@ -47,8 +49,8 @@ class ASRBackend(ABC):
         """MLX arrays to keep in RAM between dictations: the loaded model's weights."""
         return []
 
-    def stream(self) -> ASRStream:
-        return ASRStream(self)
+    def stream(self, terms: tuple[str, ...] = ()) -> ASRStream:
+        return ASRStream(self, terms)
 
 
 @dataclass(frozen=True)

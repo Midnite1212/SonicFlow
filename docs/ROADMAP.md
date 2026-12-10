@@ -38,6 +38,7 @@
 
 - Mandarin, Cantonese, Japanese (multilingual backend, per-language routing)
 - [x] Personal dictionary and snippets / voice shortcuts (#44)
+- [x] Speech models that take a prompt read the dictionary while transcribing (#104)
 - [x] Per-app styles: standard, casual, lowercase (#46)
 - [x] Command mode: select text, hold the hotkey with Shift, speak an edit (#48)
 - [x] History with re-paste (#42, #64)
