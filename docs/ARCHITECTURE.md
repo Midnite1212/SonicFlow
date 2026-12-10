@@ -30,7 +30,7 @@ Latency that matters is **hotkey release → text pasted**. Everything that can 
 
 | Component | Responsibility |
 |---|---|
-| `ASRBackend` | `load()`, `transcribe(audio)`, optional streaming `stream()` |
+| `ASRBackend` | `load()`, `transcribe(audio, terms)`, optional streaming `stream(terms)` |
 | `ASRStream` | `feed(chunk) -> partial | None`, `finalize() -> text` |
 | `CleanupBackend` | `load()`, `clean(text, context)` |
 | `CleanupContext` | App bundle id, personal dictionary; later: selected text, style |

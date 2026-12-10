@@ -30,7 +30,7 @@ class ParakeetASR(ASRBackend):
     def arrays(self) -> list:
         return [] if self._model is None else [a for _, a in tree_flatten(self._model.parameters())]
 
-    def transcribe(self, audio: np.ndarray) -> str:
+    def transcribe(self, audio: np.ndarray, terms: tuple[str, ...] = ()) -> str:
         assert self._model is not None, "load() must run before transcribe()"
         config = self._model.preprocessor_config
         if len(audio) < config.hop_length:

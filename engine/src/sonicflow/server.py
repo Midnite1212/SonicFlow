@@ -302,15 +302,15 @@ def create_app(asr: ASRBackend, cleanup: CleanupBackend, lan_port: int = 8766) -
                 event = json.loads(message["text"])
                 match event.get("type"):
                     case "start":
-                        stream = await engine.run(engine.asr.stream)
-                        cleanup = engine.cleanup
-                        engine.warm_in_background()
                         vocabulary = Vocabulary.from_event(event)
                         style = event.get("style")
                         context = CleanupContext(
                             app_bundle_id=event.get("app"),
                             dictionary=tuple(term.term for term in vocabulary.terms),
                         )
+                        stream = await engine.run(engine.asr.stream, context.dictionary)
+                        cleanup = engine.cleanup
+                        engine.warm_in_background()
                         if speech is not None:
                             speech.cancel()
                         speech = (

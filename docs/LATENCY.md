@@ -61,6 +61,13 @@ Parakeet quantized to 8 bits at load (ADR 0009), same setup with a 256 MB cache,
 | parakeet-v3 bf16 | — | 381 ms | 142 ms | 1.6% |
 | parakeet-v3 int8 | — | 347 ms | 95 ms | 1.6% |
 
+Dictionary terms as Whisper's prompt (#104), whisper-turbo, no cleanup, M3 Pro, 2026-12-10, `--dictionary` with 20 terms; parakeet-v2 ignores the terms and ran at 68 ms p50:
+
+| Terms | release→text p50 | p95 | WER raw |
+|---|---|---|---|
+| none (2 runs) | 625–626 ms | 984–1,091 ms | 1.3% |
+| 20 (4 runs) | 553–627 ms | 719–936 ms | 1.0% |
+
 History (WER before normalisation):
 
 | Date | Machine | ASR | Cleanup | release→text p50 / p95 | WER raw | WER clean |
