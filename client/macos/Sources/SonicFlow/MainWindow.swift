@@ -43,6 +43,7 @@ final class Navigation {
     let onboarding = OnboardingModel()
     let models = ModelsModel()
     let vocabulary = VocabularyModel()
+    let styles = StylesModel()
 }
 
 /// Owns the app window. SonicFlow is a menu-bar accessory, so it joins the Dock and the app
@@ -126,7 +127,7 @@ struct RootView: View {
                 case .dictionary: DictionaryView(store: controller.personalization, model: navigation.vocabulary)
                 case .learning: LearningView(controller: controller, settings: controller.settings)
                 case .snippets: SnippetsView(store: controller.personalization, model: navigation.vocabulary)
-                case .styles: StylesView(store: controller.personalization)
+                case .styles: StylesView(store: controller.personalization, model: navigation.styles)
                 case .models: ModelsView(model: navigation.models)
                 case .settings:
                     SettingsView(

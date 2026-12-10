@@ -39,6 +39,7 @@
 - Mandarin, Cantonese, Japanese (multilingual backend, per-language routing)
 - [x] Personal dictionary and snippets / voice shortcuts (#44)
 - [x] Per-app styles: standard, casual, lowercase (#46)
+- [x] Styles per website, read from the focused browser tab (#109)
 - [x] Command mode: select text, hold the hotkey with Shift, speak an edit (#48)
 - [x] History with re-paste (#42, #64)
 - Cloud-hosted engine on a GPU host (ADR 0004)

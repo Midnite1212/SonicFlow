@@ -126,6 +126,16 @@ def test_style_applies_after_cleanup_and_keeps_terms():
     assert final["text"] == "Priya says hi. sounds good"
 
 
+def test_a_style_sent_with_stop_replaces_the_one_from_start():
+    final = dictate(
+        ScriptedASR("Sounds good."),
+        PassthroughCleanup(),
+        {"style": "standard"},
+        {"style": "casual"},
+    )
+    assert final["text"] == "Sounds good"
+
+
 def test_whole_utterance_snippet_skips_cleanup():
     cleanup = RecordingCleanup()
     final = dictate(

@@ -19,6 +19,35 @@ import Testing
     #expect(preferences.style(for: slack.bundleID) == .casual)
 }
 
+@Test func siteStyleMatchesTheMostSpecificHost() {
+    var preferences = StylePreferences()
+    #expect(preferences.siteStyle(for: "mail.google.com") == nil)
+    preferences.set(.casual, forSite: "google.com")
+    preferences.set(.lowercase, forSite: "chat.google.com")
+    #expect(preferences.siteStyle(for: "Mail.Google.com") == .casual)
+    #expect(preferences.siteStyle(for: "chat.google.com") == .lowercase)
+    #expect(preferences.siteStyle(for: "notgoogle.com") == nil)
+    #expect(preferences.siteStyle(for: nil) == nil)
+    preferences.set(.standard, forSite: "google.com")
+    #expect(preferences.sites.map(\.host) == ["chat.google.com", "google.com"])
+    preferences.removeSite("chat.google.com")
+    #expect(preferences.siteStyle(for: "chat.google.com") == .standard)
+}
+
+@Test func siteHostComesFromWhateverWasTyped() {
+    #expect(SiteStyle.host(from: " https://www.GitHub.com/pulls ") == "github.com")
+    #expect(SiteStyle.host(from: "mail.google.com") == "mail.google.com")
+    #expect(SiteStyle.host(from: "localhost") == nil)
+    #expect(SiteStyle.host(from: "") == nil)
+}
+
+@Test func stylesSavedBeforeWebsitesStillDecode() throws {
+    let saved = #"{"defaultStyle":"casual","overrides":[]}"#
+    let decoded = try JSONDecoder().decode(StylePreferences.self, from: Data(saved.utf8))
+    #expect(decoded.defaultStyle == .casual)
+    #expect(decoded.sites.isEmpty)
+}
+
 @Test func listedShowsInstalledBuiltInsMergedWithOverrides() {
     var preferences = StylePreferences()
     preferences.set(.lowercase, for: AppStyle(bundleID: "com.apple.Notes", name: "Notes", style: .standard))

@@ -59,6 +59,8 @@ final class DictationController {
     @ObservationIgnored private var hotkey: HotkeyMonitor?
     @ObservationIgnored private var commandRequested = false
     @ObservationIgnored private var selection: Task<String?, Never>?
+    /// The website being dictated into, filled in off the main thread while the user speaks.
+    @ObservationIgnored private var site: OSAllocatedUnfairLock<String?>?
     @ObservationIgnored private var startedAt: TimeInterval = 0
     @ObservationIgnored private var releasedAt: TimeInterval = 0
     @ObservationIgnored private var permissionTimer: Timer?
@@ -277,7 +279,17 @@ final class DictationController {
             return
         }
         corrections.stop()
-        let app = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
+        let frontmost = NSWorkspace.shared.frontmostApplication
+        let app = frontmost?.bundleIdentifier
+        site = nil
+        if let pid = frontmost?.processIdentifier, !personalization.styles.sites.isEmpty {
+            let site = OSAllocatedUnfairLock<String?>(initialState: nil)
+            self.site = site
+            Task.detached {
+                let host = BrowserTab.host(pid: pid)
+                site.withLock { $0 = host }
+            }
+        }
         engine = remoteConnected ? remoteEngine ?? localEngine : localEngine
         route.withLock { [engine] in $0 = engine }
         engine.begin(personalization.startMessage(app: app, partials: settings.showTranscript))
@@ -337,8 +349,10 @@ final class DictationController {
         }
         state = .processing
         pill.model.process()
+        // Read, never awaited: a site still unknown at release falls back to the app's style.
+        let style = personalization.styles.siteStyle(for: site?.withLock { $0 })
         guard let selection else {
-            engine.finish { [weak self] message in
+            engine.finish(style: style) { [weak self] message in
                 Task { @MainActor in self?.deliver(message, command: false) }
             }
             return
