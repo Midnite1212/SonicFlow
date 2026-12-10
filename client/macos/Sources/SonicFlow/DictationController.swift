@@ -367,7 +367,7 @@ final class DictationController {
     }
 
     private func deliver(_ message: ServerMessage, command: Bool) {
-        if case let .final(raw, text, _) = message, settings.showTranscript, !command, !text.isEmpty,
+        if case let .final(raw, text, _, _) = message, settings.showTranscript, !command, !text.isEmpty,
             raw != text
         {
             pill.showResult(raw: raw, cleaned: text)
@@ -376,12 +376,15 @@ final class DictationController {
         }
         state = connected ? .idle : .offline
         switch message {
-        case let .final(raw, text, _):
+        case let .final(raw, text, _, models):
             let latency = (ProcessInfo.processInfo.systemUptime - releasedAt) * 1000
             lastLatencyMs = latency
             if !text.isEmpty {
                 let app = NSWorkspace.shared.frontmostApplication?.localizedName
-                history.record(text, latencyMs: latency, appName: app, isEdit: command, raw: command ? nil : raw)
+                history.record(
+                    text, latencyMs: latency, appName: app, isEdit: command, raw: command ? nil : raw,
+                    model: models?.label
+                )
                 // An edit's words weren't spoken, so they stay out of the speaking stats.
                 if !command {
                     stats.record(

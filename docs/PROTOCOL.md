@@ -52,10 +52,10 @@ Any installed model id, or `family:source`, is accepted by `POST /v1/config`. Th
 | Shape | When |
 |---|---|
 | `{"type": "partial", "text": "..."}` | The transcript so far, before cleanup: from streaming backends as text becomes available, and, when `start` asked for partials, from rolling backends at each pause and every 0.5 s of speech. Never sent after `final` |
-| `{"type": "final", "raw": "...", "text": "...", "timings": {"asr_finalize_ms": n, "cleanup_ms": n, "total_ms": n}}` | After `stop` |
+| `{"type": "final", "raw": "...", "text": "...", "models": {"asr": "<name>", "cleanup": "<name>"}, "timings": {"asr_finalize_ms": n, "cleanup_ms": n, "total_ms": n}}` | After `stop` |
 | `{"type": "error", "message": "..."}` | Protocol misuse; session stays open |
 
-`raw` is the ASR output; `text` is what the client pastes. `timings` are measured from receipt of `stop`.
+`raw` is the ASR output; `text` is what the client pastes; `models` names the backends that produced them. `timings` are measured from receipt of `stop`.
 
 ## Command mode
 
@@ -67,6 +67,6 @@ A `stop` with a non-blank `selection` treats the transcript as an instruction ("
 
 ## Dictionary and snippets
 
-`dictionary` items are `{"term": "SonicFlow", "heard": ["sonic flo"]}` or a bare `"term"`. The engine rewrites any `heard` form, and the term in other capitalizations or spoken apart ("sonic flow"), to the term, before and after cleanup. A term that is a capitalized everyday word ("Will") only replaces its `heard` forms.
+`dictionary` items are `{"term": "SonicFlow", "heard": ["sonic flo"]}` or a bare `"term"`. The engine rewrites any `heard` form, and the term in other capitalizations or spoken apart ("sonic flow"), to the term, before and after cleanup. A term that is a capitalized everyday word ("Will") only replaces its `heard` forms. Speech models that take a text prompt (Whisper, Qwen3-ASR) also read the terms while transcribing.
 
 `snippets` items are `{"trigger": "my calendar link", "text": "https://…"}`. An utterance that is only the trigger returns `text` exactly and skips cleanup; a trigger inside a sentence is replaced after cleanup. Matching ignores case and punctuation. Malformed items are skipped.

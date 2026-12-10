@@ -11,6 +11,7 @@ class FakeASR(ASRBackend):
         self.loaded = False
         self.warm_count = 0
         self.transcribed_samples = 0
+        self.terms: tuple[str, ...] = ()
 
     def load(self) -> None:
         self.loaded = True
@@ -18,8 +19,9 @@ class FakeASR(ASRBackend):
     def warm(self) -> None:
         self.warm_count += 1
 
-    def transcribe(self, audio: np.ndarray) -> str:
+    def transcribe(self, audio: np.ndarray, terms: tuple[str, ...] = ()) -> str:
         self.transcribed_samples = len(audio)
+        self.terms = terms
         return f"heard {len(audio)} samples"
 
 

@@ -20,7 +20,7 @@ LOG_DIR = Path.home() / "Library" / "Logs" / "SonicFlow"
 # copy of the engine from Application Support instead of the source checkout.
 APP_DIR = Path.home() / "Library" / "Application Support" / "SonicFlow"
 ENGINE_SOURCE = Path(__file__).resolve().parents[2]
-BACKEND_EXTRAS = ("parakeet", "whisper", "llm")
+BACKEND_EXTRAS = ("parakeet", "whisper", "llm", "qwen3-asr")
 # mlx-whisper declares torch but never imports it, and transformers loads torch whenever it is
 # installed: ~300 MB in the engine for nothing.
 UNUSED_PACKAGES = ("torch",)

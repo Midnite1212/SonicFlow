@@ -13,10 +13,12 @@ public struct History: Codable, Sendable {
         private let edit: Bool?
         /// What the speech model heard before cleanup, when cleanup changed it.
         public let raw: String?
+        /// The speech and cleanup models that produced it; nil for history saved before this.
+        public let model: String?
 
         public init(
             id: UUID = UUID(), text: String, date: Date, latencyMs: Double, appName: String? = nil,
-            isEdit: Bool = false, raw: String? = nil
+            isEdit: Bool = false, raw: String? = nil, model: String? = nil
         ) {
             self.id = id
             self.text = text
@@ -25,6 +27,7 @@ public struct History: Codable, Sendable {
             self.appName = appName
             self.edit = isEdit
             self.raw = raw == text ? nil : raw
+            self.model = model
         }
 
         public var isEdit: Bool { edit ?? false }
@@ -42,10 +45,12 @@ public struct History: Codable, Sendable {
 
     public mutating func record(
         _ text: String, at date: Date = Date(), latencyMs: Double, appName: String? = nil,
-        isEdit: Bool = false, raw: String? = nil
+        isEdit: Bool = false, raw: String? = nil, model: String? = nil
     ) {
         guard !text.isEmpty else { return }
-        let entry = Entry(text: text, date: date, latencyMs: latencyMs, appName: appName, isEdit: isEdit, raw: raw)
+        let entry = Entry(
+            text: text, date: date, latencyMs: latencyMs, appName: appName, isEdit: isEdit, raw: raw, model: model
+        )
         entries.insert(entry, at: 0)
         if entries.count > capacity {
             entries.removeLast(entries.count - capacity)
@@ -68,9 +73,10 @@ public struct History: Codable, Sendable {
     public func matching(_ query: String) -> [Entry] {
         let query = query.trimmingCharacters(in: .whitespaces)
         guard !query.isEmpty else { return entries }
-        return entries.filter {
-            $0.text.localizedCaseInsensitiveContains(query)
-                || ($0.appName?.localizedCaseInsensitiveContains(query) ?? false)
+        return entries.filter { entry in
+            [entry.text, entry.raw, entry.appName, entry.model].contains {
+                $0?.localizedCaseInsensitiveContains(query) ?? false
+            }
         }
     }
 

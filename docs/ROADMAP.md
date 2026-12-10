@@ -37,11 +37,15 @@
 ## v1 — Wispr Flow parity and beyond
 
 - Mandarin, Cantonese, Japanese (multilingual backend, per-language routing)
+  - [x] Qwen3-ASR backend: 30 languages, detected per utterance, ~165 ms p50 on the M3 Pro (#105)
 - [x] Personal dictionary and snippets / voice shortcuts (#44)
+- [x] Speech models that take a prompt read the dictionary while transcribing (#104)
 - [x] Per-app styles: standard, casual, lowercase (#46)
 - [x] Styles per website, read from the focused browser tab (#109)
 - [x] Command mode: select text, hold the hotkey with Shift, speak an edit (#48)
+- [x] History shows the models behind each dictation and searches what was heard (#108)
 - [x] History with re-paste (#42, #64)
+- [x] Transcribe a recording from the command line (#103)
 - Cloud-hosted engine on a GPU host (ADR 0004)
 
 ## v2 — Ideas

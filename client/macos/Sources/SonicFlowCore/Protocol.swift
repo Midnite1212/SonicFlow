@@ -15,7 +15,15 @@ public enum ServerMessage: Equatable {
     }
 
     case partial(text: String)
-    case final(raw: String, text: String, timings: Timings)
+    public struct Models: Decodable, Equatable {
+        public let asr: String
+        public let cleanup: String
+
+        public var label: String { cleanup == "none" ? asr : "\(asr) · \(cleanup)" }
+    }
+
+    /// `models` is nil from engines that predate it.
+    case final(raw: String, text: String, timings: Timings, models: Models?)
     case error(message: String)
 
     private struct Envelope: Decodable {
@@ -24,6 +32,7 @@ public enum ServerMessage: Equatable {
         let raw: String?
         let message: String?
         let timings: Timings?
+        let models: Models?
     }
 
     public static func decode(_ json: String) -> ServerMessage? {
@@ -35,7 +44,9 @@ public enum ServerMessage: Equatable {
             return .partial(text: envelope.text ?? "")
         case "final":
             guard let timings = envelope.timings else { return nil }
-            return .final(raw: envelope.raw ?? "", text: envelope.text ?? "", timings: timings)
+            return .final(
+                raw: envelope.raw ?? "", text: envelope.text ?? "", timings: timings, models: envelope.models
+            )
         case "error":
             return .error(message: envelope.message ?? "")
         default:

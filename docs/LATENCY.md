@@ -61,6 +61,22 @@ Parakeet quantized to 8 bits at load (ADR 0009), same setup with a 256 MB cache,
 | parakeet-v3 bf16 | — | 381 ms | 142 ms | 1.6% |
 | parakeet-v3 int8 | — | 347 ms | 95 ms | 1.6% |
 
+Dictionary terms as Whisper's prompt (#104), whisper-turbo, no cleanup, M3 Pro, 2026-12-10, `--dictionary` with 20 terms; parakeet-v2 ignores the terms and ran at 68 ms p50:
+
+| Terms | release→text p50 | p95 | WER raw |
+|---|---|---|---|
+| none (2 runs) | 625–626 ms | 984–1,091 ms | 1.3% |
+| 20 (4 runs) | 553–627 ms | 719–936 ms | 1.0% |
+
+Qwen3-ASR (#105), M3 Pro, 2026-12-10, two runs each. The 30-language model is about four times faster than whisper-turbo at the same WER, and it re-transcribes at pauses like Parakeet, so a release 500 ms after the last word reuses the transcript:
+
+| ASR | Cleanup | Mode | release→text p50 | p95 | WER raw | WER clean |
+|---|---|---|---|---|---|---|
+| qwen3-asr-0.6b | none | — | 161–167 ms | 500–501 ms | 1.3% | — |
+| qwen3-asr-0.6b | qwen3-4b | — | 389 ms | 542 ms | 1.3% | 0.8% |
+| qwen3-asr-0.6b | none | `--realtime --pause-ms 500`, rolling off | 182–191 ms | 530–532 ms | 1.6% | — |
+| qwen3-asr-0.6b | none | `--realtime --pause-ms 500` | 0.3–0.4 ms | 127–134 ms | 1.6% | — |
+
 History (WER before normalisation):
 
 | Date | Machine | ASR | Cleanup | release→text p50 / p95 | WER raw | WER clean |

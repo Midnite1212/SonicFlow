@@ -27,7 +27,7 @@ class WhisperASR(ASRBackend):
         model = ModelHolder.model
         return [] if model is None else [a for _, a in tree_flatten(model.parameters())]
 
-    def transcribe(self, audio: np.ndarray) -> str:
+    def transcribe(self, audio: np.ndarray, terms: tuple[str, ...] = ()) -> str:
         # A single temperature disables fallback re-decoding, which would multiply latency.
         result = mlx_whisper.transcribe(
             audio,
@@ -35,5 +35,9 @@ class WhisperASR(ASRBackend):
             language="en",
             temperature=0.0,
             condition_on_previous_text=False,
+            # shortcut: Whisper reads only the last ~220 prompt tokens, so a long dictionary
+            # loses its first terms; rank them when dictionaries outgrow that.
+            # Ends in a period because Whisper copies the prompt's punctuation style.
+            initial_prompt=", ".join(terms) + "." if terms else None,
         )
         return result["text"].strip()

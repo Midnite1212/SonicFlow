@@ -96,6 +96,7 @@ public struct ModelInfo: Decodable, Equatable, Identifiable, Sendable {
         switch family {
         case "parakeet": "Parakeet"
         case "whisper": "Whisper"
+        case "qwen3-asr": "Qwen3-ASR"
         case "mlx-lm": "MLX"
         case "ollama": "Ollama"
         default: "Built in"
