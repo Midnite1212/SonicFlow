@@ -38,6 +38,9 @@ mic = [
 qwen3-asr = [
     "mlx-audio>=0.6.10",
 ]
+nemotron = [
+    "mlx-audio>=0.6.10",
+]
 
 [dependency-groups]
 dev = [

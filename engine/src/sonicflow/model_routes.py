@@ -81,7 +81,12 @@ def new_ollama_model(name: str, title: str | None, think: Think) -> Model:
     )
 
 
-HUB_FAMILIES = (("whisper", "whisper"), ("parakeet", "parakeet"), ("qwen3-asr", "qwen3-asr"))
+HUB_FAMILIES = (
+    ("whisper", "whisper"),
+    ("parakeet", "parakeet"),
+    ("qwen3-asr", "qwen3-asr"),
+    ("nemotron-3.5-asr", "nemotron"),
+)
 
 
 def search_hub(query: str, kind: str, limit: int = 30) -> list[dict]:

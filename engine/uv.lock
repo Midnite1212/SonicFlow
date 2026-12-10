@@ -1407,6 +1407,9 @@ mic = [
     { name = "sounddevice" },
     { name = "websockets" },
 ]
+nemotron = [
+    { name = "mlx-audio" },
+]
 parakeet = [
     { name = "parakeet-mlx" },
 ]
@@ -1428,6 +1431,7 @@ dev = [
 requires-dist = [
     { name = "fastapi", specifier = ">=0.115" },
     { name = "jiwer", specifier = ">=3.0" },
+    { name = "mlx-audio", marker = "extra == 'nemotron'", specifier = ">=0.6.10" },
     { name = "mlx-audio", marker = "extra == 'qwen3-asr'", specifier = ">=0.6.10" },
     { name = "mlx-lm", marker = "extra == 'llm'", specifier = ">=0.32.2" },
     { name = "mlx-whisper", marker = "extra == 'whisper'", specifier = ">=0.4.3" },
@@ -1439,7 +1443,7 @@ requires-dist = [
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.30" },
     { name = "websockets", marker = "extra == 'mic'", specifier = ">=17.3" },
 ]
-provides-extras = ["parakeet", "whisper", "llm", "mic", "qwen3-asr"]
+provides-extras = ["parakeet", "whisper", "llm", "mic", "qwen3-asr", "nemotron"]
 
 [package.metadata.requires-dev]
 dev = [

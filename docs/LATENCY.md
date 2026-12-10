@@ -77,6 +77,25 @@ Qwen3-ASR (#105), M3 Pro, 2026-12-10, two runs each. The 30-language model is ab
 | qwen3-asr-0.6b | none | `--realtime --pause-ms 500`, rolling off | 182–191 ms | 530–532 ms | 1.6% | — |
 | qwen3-asr-0.6b | none | `--realtime --pause-ms 500` | 0.3–0.4 ms | 127–134 ms | 1.6% | — |
 
+Nemotron 3.5 streaming (#106), 8-bit, M3 Pro, 2026-12-10. It transcribes while audio arrives, so release only finishes the last look-ahead window; the look-ahead (`SONICFLOW_NEMOTRON_DELAY_MS`, default 1120) trades accuracy for how soon words appear, not for release latency:
+
+| Look-ahead | release→text p50 | p95 | RTF | WER raw |
+|---|---|---|---|---|
+| 80 ms | 30 ms | 48 ms | 0.34 | 3.9% |
+| 320 ms | 29 ms | 38 ms | 0.08 | 3.3% |
+| 560 ms (2 runs) | 32 ms | 39–41 ms | 0.06–0.07 | 2.0% |
+| 1120 ms (default) | 37 ms | 47 ms | 0.05 | 1.6% |
+| parakeet-v2, for comparison | 68 ms | 219 ms | 0.02 | 1.3% |
+
+With qwen3-4b cleanup, `--realtime`: rolling Parakeet prepares rewrites at pauses, which a streaming model's stream does not, so Parakeet stays the default.
+
+| ASR | Pause before release | release→text p50 | p95 | finalize p50 | cleanup p50 | WER raw |
+|---|---|---|---|---|---|---|
+| nemotron-3.5 (2 runs) | 0 | 334–352 ms | 458–476 ms | 51 ms | 286–288 ms | 1.6% |
+| parakeet-v2 (2 runs) | 0 | 307–310 ms | 465–473 ms | 78–80 ms | 249–256 ms | 1.3% |
+| nemotron-3.5 | 500 ms | 320 ms | 522 ms | 58 ms | 270 ms | 1.6% |
+| parakeet-v2 | 500 ms | 0.2 ms | 69 ms | 0.1 ms | 0.1 ms | 1.0% |
+
 History (WER before normalisation):
 
 | Date | Machine | ASR | Cleanup | release→text p50 / p95 | WER raw | WER clean |

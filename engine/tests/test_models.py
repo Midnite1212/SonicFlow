@@ -35,6 +35,8 @@ def test_family_from_config():
     assert family_from_config({"joint": {}, "encoder": {}, "decoder": {}}) == "parakeet"
     assert family_from_config({"model_type": "qwen3"}) == "mlx-lm"
     assert family_from_config({"model_type": "qwen3_asr"}) == "qwen3-asr"
+    nemotron = {"model_type": "nemotron_asr", "joint": {}, "encoder": {}, "decoder": {}}
+    assert family_from_config(nemotron) == "nemotron"
     assert family_from_config({"foo": 1}) is None
 
 

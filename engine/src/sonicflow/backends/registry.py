@@ -31,6 +31,12 @@ def _qwen3_asr(model: Model) -> ASRBackend:
     return Qwen3ASR(model.id, model.source)
 
 
+def _nemotron(model: Model) -> ASRBackend:
+    from sonicflow.backends.nemotron import NemotronASR
+
+    return NemotronASR(model.id, model.source)
+
+
 def _mlx_lm(model: Model) -> CleanupBackend:
     from sonicflow.backends.llm import LLMCleanup
 
@@ -47,6 +53,7 @@ FAMILIES: dict[str, Callable[[Model], ASRBackend | CleanupBackend]] = {
     "parakeet": _parakeet,
     "whisper": _whisper,
     "qwen3-asr": _qwen3_asr,
+    "nemotron": _nemotron,
     "mlx-lm": _mlx_lm,
     "ollama": _ollama,
 }

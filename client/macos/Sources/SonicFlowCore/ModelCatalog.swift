@@ -97,6 +97,7 @@ public struct ModelInfo: Decodable, Equatable, Identifiable, Sendable {
         case "parakeet": "Parakeet"
         case "whisper": "Whisper"
         case "qwen3-asr": "Qwen3-ASR"
+        case "nemotron": "Nemotron"
         case "mlx-lm": "MLX"
         case "ollama": "Ollama"
         default: "Built in"
