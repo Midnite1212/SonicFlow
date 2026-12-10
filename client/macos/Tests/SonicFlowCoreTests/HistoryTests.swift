@@ -49,6 +49,14 @@ import Testing
     #expect(history.entries.map(\.text) == ["Lunch at noon"])
 }
 
+@Test func searchAlsoMatchesWhatWasHeardAndTheModel() {
+    var history = History()
+    history.record("Lunch at noon", latencyMs: 1)
+    history.record("Ship it Thursday.", latencyMs: 1, raw: "ship it friday no thursday", model: "parakeet-v2")
+    #expect(history.matching("friday").map(\.text) == ["Ship it Thursday."])
+    #expect(history.matching("PARAKEET").map(\.text) == ["Ship it Thursday."])
+}
+
 @Test func historyRoundTripsThroughJSON() throws {
     var history = History(capacity: 5)
     history.record("hello world", latencyMs: 120, appName: "Notes")

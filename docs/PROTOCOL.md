@@ -52,10 +52,10 @@ Any installed model id, or `family:source`, is accepted by `POST /v1/config`. Th
 | Shape | When |
 |---|---|
 | `{"type": "partial", "text": "..."}` | The transcript so far, before cleanup: from streaming backends as text becomes available, and, when `start` asked for partials, from rolling backends at each pause and every 0.5 s of speech. Never sent after `final` |
-| `{"type": "final", "raw": "...", "text": "...", "timings": {"asr_finalize_ms": n, "cleanup_ms": n, "total_ms": n}}` | After `stop` |
+| `{"type": "final", "raw": "...", "text": "...", "models": {"asr": "<name>", "cleanup": "<name>"}, "timings": {"asr_finalize_ms": n, "cleanup_ms": n, "total_ms": n}}` | After `stop` |
 | `{"type": "error", "message": "..."}` | Protocol misuse; session stays open |
 
-`raw` is the ASR output; `text` is what the client pastes. `timings` are measured from receipt of `stop`.
+`raw` is the ASR output; `text` is what the client pastes; `models` names the backends that produced them. `timings` are measured from receipt of `stop`.
 
 ## Command mode
 

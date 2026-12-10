@@ -41,6 +41,7 @@
 - [x] Speech models that take a prompt read the dictionary while transcribing (#104)
 - [x] Per-app styles: standard, casual, lowercase (#46)
 - [x] Command mode: select text, hold the hotkey with Shift, speak an edit (#48)
+- [x] History shows the models behind each dictation and searches what was heard (#108)
 - [x] History with re-paste (#42, #64)
 - [x] Transcribe a recording from the command line (#103)
 - Cloud-hosted engine on a GPU host (ADR 0004)
