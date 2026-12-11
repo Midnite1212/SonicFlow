@@ -32,36 +32,40 @@ final class PinnedTrust: NSObject, URLSessionTaskDelegate {
     }
 }
 
-/// The pairing code holds the engine's token, so it lives in the Keychain rather than defaults.
+/// The pairing code holds the engine's token, so it is kept in a file only the user can read.
+/// The Keychain asks again after every rebuild, because it ties an item to one exact build of an
+/// app that has no Apple team.
 enum PairingStore {
-    private static let query: [String: Any] = [
+    private static let file = "pairing.json"
+    private static let keychainItem: [String: Any] = [
         kSecClass as String: kSecClassGenericPassword,
         kSecAttrService as String: "com.sonicflow.app.engine",
         kSecAttrAccount as String: "paired-engine",
     ]
 
     static func load() -> EngineEndpoint? {
+        (Storage.load(String.self, from: file) ?? movedFromKeychain()).flatMap(EngineEndpoint.init(pairingCode:))
+    }
+
+    static func save(_ code: String) {
+        Storage.save(code, to: file)
+    }
+
+    static func remove() {
+        Storage.remove(file)
+    }
+
+    /// A pairing saved by an earlier version leaves the Keychain once the file holds it.
+    private static func movedFromKeychain() -> String? {
         var result: AnyObject?
-        var lookup = query
+        var lookup = keychainItem
         lookup[kSecReturnData as String] = true
         guard SecItemCopyMatching(lookup as CFDictionary, &result) == errSecSuccess,
             let data = result as? Data
         else { return nil }
-        return EngineEndpoint(pairingCode: String(decoding: data, as: UTF8.self))
-    }
-
-    static func save(_ code: String) throws {
-        remove()
-        var item = query
-        item[kSecValueData as String] = Data(code.utf8)
-        item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
-        let status = SecItemAdd(item as CFDictionary, nil)
-        guard status == errSecSuccess else {
-            throw EngineAPI.Failure(errorDescription: "Couldn't save the pairing (\(status)).")
-        }
-    }
-
-    static func remove() {
-        SecItemDelete(query as CFDictionary)
+        let code = String(decoding: data, as: UTF8.self)
+        save(code)
+        if Storage.load(String.self, from: file) == code { SecItemDelete(keychainItem as CFDictionary) }
+        return code
     }
 }

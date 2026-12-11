@@ -198,7 +198,7 @@ final class DictationController {
                 errorDescription: "Couldn't reach \(endpoint.displayName): \(error.localizedDescription)"
             )
         }
-        try PairingStore.save(code)
+        PairingStore.save(code)
         connect(to: endpoint)
     }
 
