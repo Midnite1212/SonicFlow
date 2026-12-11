@@ -64,6 +64,8 @@ import Testing
 
 @Test func stopWithSelectionEscapesText() {
     #expect(ServerMessage.stop(selection: "say \"hi\"\n") == #"{"selection":"say \"hi\"\n","type":"stop"}"#)
+    #expect(ServerMessage.stop() == #"{"type":"stop"}"#)
+    #expect(ServerMessage.stop(style: .casual) == #"{"style":"casual","type":"stop"}"#)
 }
 
 @Test func startMessageAsksForPartialsOnlyWhenShown() {

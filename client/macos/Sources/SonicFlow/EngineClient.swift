@@ -46,12 +46,14 @@ final class EngineClient: NSObject, URLSessionWebSocketDelegate {
         queue.async { self.send(.data(chunk)) }
     }
 
-    func finish(selection: String? = nil, _ completion: @escaping (ServerMessage) -> Void) {
+    func finish(
+        selection: String? = nil, style: WritingStyle? = nil, _ completion: @escaping (ServerMessage) -> Void
+    ) {
         queue.async {
             self.pending = completion
             // Between a drop and the reconnect nothing would ever answer this stop.
             guard self.task != nil else { return self.fail() }
-            self.send(.string(selection.map(ServerMessage.stop(selection:)) ?? ServerMessage.stop))
+            self.send(.string(ServerMessage.stop(selection: selection, style: style)))
         }
     }
 

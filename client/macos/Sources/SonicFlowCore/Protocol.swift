@@ -54,13 +54,14 @@ public enum ServerMessage: Equatable {
         }
     }
 
-    public static let stop = #"{"type":"stop"}"#
-
-    /// A `stop` for command mode: the engine rewrites `selection` as the spoken instruction asks.
-    public static func stop(selection: String) -> String {
+    /// With `selection` the stop is a command: the engine rewrites the selection as the spoken
+    /// instruction asks. `style` replaces the one sent with `start`.
+    public static func stop(selection: String? = nil, style: WritingStyle? = nil) -> String {
         let encoder = JSONEncoder()
         encoder.outputFormatting = .sortedKeys
-        let payload = ["type": "stop", "selection": selection]
+        var payload = ["type": "stop"]
+        payload["selection"] = selection
+        payload["style"] = style?.rawValue
         return String(decoding: try! encoder.encode(payload), as: UTF8.self)
     }
 }

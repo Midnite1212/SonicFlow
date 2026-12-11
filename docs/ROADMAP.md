@@ -42,6 +42,7 @@
 - [x] Personal dictionary and snippets / voice shortcuts (#44)
 - [x] Speech models that take a prompt read the dictionary while transcribing (#104)
 - [x] Per-app styles: standard, casual, lowercase (#46)
+- [x] Styles per website, read from the focused browser tab (#109)
 - [x] Command mode: select text, hold the hotkey with Shift, speak an edit (#48)
 - [x] History shows the models behind each dictation and searches what was heard (#108)
 - [x] History with re-paste (#42, #64)

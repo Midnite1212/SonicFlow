@@ -1,9 +1,17 @@
 import AppKit
+import Observation
 import SonicFlowCore
 import SwiftUI
 
+@MainActor
+@Observable
+final class StylesModel {
+    var newSite = ""
+}
+
 struct StylesView: View {
     @Bindable var store: Personalization
+    @Bindable var model: StylesModel
 
     var body: some View {
         let listed = store.styles.listed { Self.url(for: $0) != nil }
@@ -47,6 +55,37 @@ struct StylesView: View {
                     if app.id != listed.last?.id { Seam() }
                 }
             }
+            GlassSection("Websites", footer: "A website's style wins over its browser's.") {
+                HStack(spacing: 8) {
+                    TextField("github.com", text: $model.newSite)
+                        .textFieldStyle(.roundedBorder)
+                        .frame(width: 180)
+                        .onSubmit(addSite)
+                    Button("Add Website", action: addSite)
+                        .disabled(SiteStyle.host(from: model.newSite) == nil)
+                }
+            } content: {
+                if store.styles.sites.isEmpty {
+                    Text("No websites yet.").foregroundStyle(Theme.secondary).padding(.vertical, 10)
+                }
+                ForEach(store.styles.sites) { site in
+                    HStack(spacing: 10) {
+                        Image(systemName: "globe").frame(width: 20, height: 20)
+                        Text(site.host).foregroundStyle(Theme.text)
+                        Spacer()
+                        Button("Remove", systemImage: "minus.circle") { store.styles.removeSite(site.host) }
+                            .labelStyle(.iconOnly)
+                            .buttonStyle(.borderless)
+                            .help("Remove this website")
+                        Picker(site.host, selection: binding(for: site)) {
+                            ForEach(WritingStyle.allCases, id: \.self) { Text($0.title).tag($0) }
+                        }
+                        .rowPicker()
+                    }
+                    .padding(.vertical, 10)
+                    if site.id != store.styles.sites.last?.id { Seam() }
+                }
+            }
             GlassSection("How each style writes") {
                 ForEach(WritingStyle.allCases, id: \.self) { style in
                     GlassRow(style.title) {
@@ -58,6 +97,16 @@ struct StylesView: View {
         }
         .glassColumn()
         .navigationTitle("Styles")
+    }
+
+    private func addSite() {
+        guard let host = SiteStyle.host(from: model.newSite) else { return }
+        store.styles.set(store.styles.siteStyle(for: host) ?? store.styles.defaultStyle, forSite: host)
+        model.newSite = ""
+    }
+
+    private func binding(for site: SiteStyle) -> Binding<WritingStyle> {
+        Binding(get: { site.style }, set: { store.styles.set($0, forSite: site.host) })
     }
 
     private func binding(for app: AppStyle) -> Binding<WritingStyle> {

@@ -330,6 +330,7 @@ def create_app(asr: ASRBackend, cleanup: CleanupBackend, lan_port: int = 8766) -
                             await send_error("stop received before start")
                             continue
                         stopped_at = time.perf_counter()
+                        style = event.get("style", style)
                         if speech is not None:
                             selection = event.get("selection")
                             if isinstance(selection, str) and selection.strip():

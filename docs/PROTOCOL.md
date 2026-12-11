@@ -45,7 +45,7 @@ Any installed model id, or `family:source`, is accepted by `POST /v1/config`. Th
 |---|---|---|
 | text | `{"type": "start", "app": "<bundle id>?", "style": "<style>"?, "dictionary": [...]?, "snippets": [...]?, "partials": bool?}` | Opens an utterance; `"partials": true` asks for the transcript while the user speaks |
 | binary | PCM16 LE, mono, 16 kHz | Any chunk size; 100 ms (3200 bytes) recommended |
-| text | `{"type": "stop", "selection": "..."?}` | Hotkey released; finalize now. With `selection`, the utterance is a command (see below) |
+| text | `{"type": "stop", "selection": "..."?, "style": "<style>"?}` | Hotkey released; finalize now. With `selection`, the utterance is a command (see below); `style` replaces the one sent with `start` |
 
 ## Server → client
 
@@ -63,7 +63,7 @@ A `stop` with a non-blank `selection` treats the transcript as an instruction ("
 
 ## Styles
 
-`style` formats the cleaned text without a model call: `standard` (default) leaves it as is, `casual` drops the final period, and `lowercase` also starts each sentence in lowercase, keeping "I" and dictionary terms. Unknown values act as `standard`. The client picks the style from the app being dictated into.
+`style` formats the cleaned text without a model call: `standard` (default) leaves it as is, `casual` drops the final period, and `lowercase` also starts each sentence in lowercase, keeping "I" and dictionary terms. Unknown values act as `standard`. The client picks the style from the app being dictated into, or from the website in a browser, which it may only know by the time it sends `stop`.
 
 ## Dictionary and snippets
 
